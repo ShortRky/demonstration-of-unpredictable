@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Predictable Unpredictable — a mathematical thought-lab</title>
+
+  <!-- KaTeX -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        crossorigin="anonymous" />
+  <script defer
+          src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+          crossorigin="anonymous"></script>
+  <script defer
+          src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+          crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+
+  <header class="site-header">
+    <h1>The Predictable Unpredictable</h1>
+    <p class="tagline">
+      “The unpredictable is just a pattern whose rule you haven’t seen yet.”
+    </p>
+    <p class="sub">
+      A mathematical thought-lab. Behind behaviour that looks random, there is
+      often a hidden deterministic rule, a constraint, or a fixed point that —
+      once written in mathematics — turns uncertainty into certainty.
+    </p>
+  </header>
+
+  <!-- ===================== THE 1 = 3 RIDDLE (HERO) ===================== -->
+  <section class="glass hero" id="riddle">
+    <div class="col">
+      <h2 class="riddle-title">The riddle: <span class="hl">1 = 3</span></h2>
+      <p class="muted">
+        We are told <em>“1 = 3, but 3 can become any digit infinitely.”</em>
+        Sounds impossible — until you see the rule.
+      </p>
+      <div class="sequence" id="riddleSeq" aria-live="polite"></div>
+      <div class="controls">
+        <button class="btn" id="riddleStep">Step ▶</button>
+        <button class="btn ghost" id="riddleAuto">Auto-run ⏩</button>
+        <button class="btn ghost" id="riddleReset">Reset ↺</button>
+      </div>
+      <p class="status" id="riddleStatus"></p>
+    </div>
+
+    <div class="col reveal-col">
+      <div class="law" id="riddleLaw">
+        \[ a_{t+1}=b_{t+1},\qquad b_{t+1}=(b_t\times 3)\bmod 10,\qquad b_0=3 \]
+      </div>
+      <div class="law-hidden" id="riddleLawHidden">
+        <p class="muted">The rule is hidden. Reveal it to see why the future is fixed.</p>
+      </div>
+      <button class="btn reveal-btn" id="riddleReveal">Reveal the hidden rule 🔍</button>
+      <p class="explain" id="riddleExplain" hidden>
+        Because \(a=b\) is forced, the value of <em>a</em> must follow the same
+        sequence as <em>b</em>. Starting at \(b_0=3\):
+        \(3\to9\to7\to1\to3\to\cdots\) — a perfect, eternal cycle.
+        The “unpredictable” was only ignorance of the rule. Once known, every
+        future digit is certain.
+      </p>
+    </div>
+  </section>
+
+  <p class="section-label">Five mechanisms that turn chaos into certainty</p>
+
+  <!-- ===================== CARD 1: FIXED POINT ===================== -->
+  <section class="glass card">
+    <div class="col">
+      <h2>1 · Fixed-point constraints</h2>
+      <p class="muted">
+        A system forced to satisfy \(f(x)=x\) can only rest at its fixed points.
+        If \(f\) is a contraction, the fixed point is unique — start anywhere,
+        and iteration always lands on the same number.
+      </p>
+      <div class="sequence" id="fpSeq" aria-live="polite"></div>
+      <div class="controls">
+        <button class="btn" id="fpStep">Iterate x = cos x ▶</button>
+        <button class="btn ghost" id="fpReset">Reset ↺</button>
+      </div>
+      <p class="status" id="fpStatus"></p>
+    </div>
+
+    <div class="col reveal-col">
+      <div class="law">
+        \[ x_{n+1}=\cos x_n,\qquad x^\star=\cos x^\star\approx 0.739085 \]
+      </div>
+      <p class="explain">
+        No matter the starting guess, repeated cosine iteration converges to the
+        same fixed point \(x^\star\approx0.739085\). The destination was never
+        in doubt — the equation decided it.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== CARD 2: LOGISTIC CHAOS ===================== -->
+  <section class="glass card">
+    <div class="col">
+      <h2>2 · Deterministic chaos</h2>
+      <p class="muted">
+        The logistic map looks noisy for certain \(r\), yet every value is
+        computed exactly from the one before.
+      </p>
+      <canvas id="logCanvas" width="420" height="220"></canvas>
+      <div class="controls">
+        <label class="slider-label">r =
+          <input type="range" id="logR" min="2.5" max="4" step="0.01" value="3.7" />
+          <span id="logRVal">3.70</span>
+        </label>
+        <button class="btn" id="logStep">Step ▶</button>
+        <button class="btn ghost" id="logReset">Reset ↺</button>
+      </div>
+      <p class="status" id="logStatus"></p>
+    </div>
+
+    <div class="col reveal-col">
+      <div class="law">
+        \[ x_{n+1}=r\,x_n(1-x_n),\qquad x_0=0.4 \]
+      </div>
+      <p class="explain">
+        For \(r=4\) the sequence is chaotic and aperiodic — but it is still 100%
+        determined by \(r\) and \(x_0\). “Random-looking” is not “random”:
+        knowing the formula, you can compute any \(x_n\) exactly.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== CARD 3: LCG PRNG ===================== -->
+  <section class="glass card">
+    <div class="col">
+      <h2>3 · Pseudo-random generators</h2>
+      <p class="muted">
+        A linear congruential generator spits out digits that pass for random —
+        yet the entire stream is dictated by the seed.
+      </p>
+      <div class="sequence" id="lcgSeq" aria-live="polite"></div>
+      <div class="controls">
+        <label class="slider-label">seed =
+          <input type="range" id="lcgSeed" min="1" max="99" step="1" value="7" />
+          <span id="lcgSeedVal">7</span>
+        </label>
+        <button class="btn" id="lcgStep">Next digit ▶</button>
+        <button class="btn ghost" id="lcgAuto">Auto ⏩</button>
+      </div>
+      <p class="status" id="lcgStatus"></p>
+    </div>
+
+    <div class="col reveal-col">
+      <div class="law">
+        \[ X_{n+1}=(aX_n+c)\bmod m,\quad a=7,\;c=3,\;m=10 \]
+      </div>
+      <p class="explain">
+        With \(X_0=7\): \(7\to2\to7\to2\to\cdots\). Change the seed and you get a
+        different, but equally rigid, cycle. This is exactly the “3 becomes any
+        digit infinitely” trick: the digits roam freely, but the path was fixed
+        at the moment the seed was chosen.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== CARD 4: EVOLUTION / OPTIMISATION ===================== -->
+  <section class="glass card">
+    <div class="col">
+      <h2>4 · Evolution as optimisation</h2>
+      <p class="muted">
+        Given a fitness landscape, gradient ascent on a population settles on the
+        peak. The final form was the global maximum all along.
+      </p>
+      <canvas id="evoCanvas" width="420" height="220"></canvas>
+      <div class="controls">
+        <label class="slider-label">start x =
+          <input type="range" id="evoX" min="0" max="10" step="0.1" value="1" />
+          <span id="evoXVal">1.0</span>
+        </label>
+        <button class="btn" id="evoStep">Climb ▶</button>
+        <button class="btn ghost" id="evoReset">Reset ↺</button>
+      </div>
+      <p class="status" id="evoStatus"></p>
+    </div>
+
+    <div class="col reveal-col">
+      <div class="law">
+        \[ F(x)=-(x-5)^2+10,\qquad x_{n+1}=x_n+\eta\,F'(x_n) \]
+      </div>
+      <p class="explain">
+        The landscape peaks at \(x=5\). Whatever the start, climbing the gradient
+        converges to the summit. “Asians adapted to heat” is the same idea: given
+        climate and physiological constraints, the sweat-gland solution was the
+        necessary maximum of a survival function. Predictable once the landscape
+        is written down.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== CARD 5: RANDOM WALK ===================== -->
+  <section class="glass card">
+    <div class="col">
+      <h2>5 · Certainty in the long run</h2>
+      <p class="muted">
+        A random walk on a finite graph takes an unknown path — but it will
+        eventually visit every state with probability 1.
+      </p>
+      <canvas id="walkCanvas" width="420" height="220"></canvas>
+      <div class="controls">
+        <button class="btn" id="walkStep">Take a step ▶</button>
+        <button class="btn ghost" id="walkReset">Reset ↺</button>
+      </div>
+      <p class="status" id="walkStatus"></p>
+    </div>
+
+    <div class="col reveal-col">
+      <div class="law">
+        \[ P(\text{visit all states})=\sum_{\text{paths}}1=1 \]
+      </div>
+      <p class="explain">
+        The <em>exact</em> path is unknowable, but the <em>eventual</em> outcome
+        is 100% certain. This is a second flavour of prediction: not “which step
+        next?” but “what is guaranteed to happen?” Watch every node light up —
+        it is inevitable.
+      </p>
+    </div>
+  </section>
+
+  <footer class="site-footer glass">
+    <p>
+      The unpredictable is just a pattern whose rule you haven’t seen yet. Once
+      the rule is written in mathematics, tomorrow’s digit is as certain as
+      \(2+2\).
+    </p>
+    <p class="muted small">Not everything is predictable — but a surprising amount is the rigid consequence of a simple equation.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
